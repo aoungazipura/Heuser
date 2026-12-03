@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muhammad Aoun Imran – CS CRP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+      color: #f1f5f9; padding: 24px;
+    }
+    main { width: 100%; max-width: 760px; text-align: center; }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 8px; }
+    p.sub { color: #94a3b8; margin: 0 0 36px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 26px 16px;
+      transition: transform .2s, background .2s, border-color .2s;
+    }
+    a.card:hover, a.card:focus-visible { transform: translateY(-4px); background: rgba(255,255,255,0.12); border-color: #38bdf8; }
+    .icon { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+    .label { font-weight: 700; font-size: 1.1rem; }
+    .hint { display: block; color: #94a3b8; font-size: .85rem; margin-top: 4px; }
+    footer { margin-top: 40px; color: #64748b; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hi, I'm Aoun 👋</h1>
+    <p class="sub">Muhammad Aoun Imran · CS CRP · Heuser College</p>
+    <div class="grid">
+      <a class="card" href="/game/"><span class="icon">🎮</span><span class="label">Game</span><span class="hint">Homework 6</span></a>
+      <a class="card" href="/portfolio/"><span class="icon">🗂️</span><span class="label">Portfolio</span><span class="hint">Homework 8</span></a>
+      <a class="card" href="/api/"><span class="icon">🖼️</span><span class="label">Midnight Museum</span><span class="hint">Homework 9 · live API</span></a>
+      <a class="card" href="/embedded/"><span class="icon">🔌</span><span class="label">Embedded Project</span><span class="hint">Homework 10 · UART</span></a>
+    </div>
+    <footer>Served by my own Python (Flask) backend on Render</footer>
+  </main>
+</body>
+</html>

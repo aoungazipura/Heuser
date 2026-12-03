@@ -1,0 +1,401 @@
+/* ============ The Aoun Machine – colours and fonts ============ */
+:root {
+  --plum: #2b1b3d;
+  --plum-2: #3d2656;
+  --tomato: #ff5a4e;
+  --tomato-dark: #c93a31;
+  --mint: #6ee7b7;
+  --mustard: #f4c542;
+  --cream: #fff4e0;
+  --ink: #1a1023;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Space Mono", monospace;
+  color: var(--cream);
+  background: radial-gradient(circle at 50% 30%, var(--plum-2), var(--plum) 60%, #170d22);
+}
+
+.hidden { display: none !important; }
+
+/* ============ The room the machine stands in ============ */
+body.room {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+body.room::after {                         /* tiled floor */
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 22vh;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 60px, transparent 60px 120px),
+    linear-gradient(transparent, rgba(0,0,0,0.35));
+}
+
+/* ============ Machine body ============ */
+.machine {
+  width: min(420px, 94vw);
+  padding: 18px;
+  border-radius: 26px 26px 14px 14px;
+  background: linear-gradient(160deg, var(--tomato), var(--tomato-dark));
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 4px rgba(255,255,255,0.15);
+  animation: hum 4s ease-in-out infinite;
+}
+@keyframes hum { 50% { transform: translateY(-3px); } }
+.machine.shake { animation: shake 0.4s; }
+.machine.bump  { animation: bump 0.35s; }
+@keyframes shake {
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes bump { 50% { transform: translateY(6px) scaleY(0.98); } }
+
+/* Brand sign with my photo */
+.marquee {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--ink);
+  border: 3px solid var(--mustard);
+}
+.face {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 42% 78%;               /* aims at my face if the photo isn't cropped */
+  border: 4px solid var(--mustard);
+  box-shadow: 0 0 0 4px var(--tomato), 0 0 24px var(--mustard);
+  animation: glow 2.5s ease-in-out infinite;
+}
+@keyframes glow { 50% { box-shadow: 0 0 0 4px var(--tomato), 0 0 44px var(--mustard); } }
+.brand { font-family: "Bungee", cursive; font-size: clamp(1.05rem, 5vw, 1.45rem); margin: 0; color: var(--mustard); line-height: 1.1; }
+.brand-sub { margin: 4px 0 0; font-size: 0.72rem; color: var(--mint); letter-spacing: 0.15em; }
+
+/* Glass window */
+.glass {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 4px solid #1d1229;
+  background: linear-gradient(180deg, rgba(110,231,183,0.18), rgba(43,27,61,0.85));
+}
+.glass::after {                            /* light sweeping across the glass */
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transform: rotate(20deg);
+  animation: shine 5s ease-in-out infinite;
+}
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+.slot {
+  position: relative;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: help;
+}
+.spiral {
+  position: absolute;
+  bottom: 26px;
+  left: 10%;
+  right: 10%;
+  height: 16px;
+  border-radius: 8px;
+  opacity: 0.8;
+  background: repeating-linear-gradient(90deg, #c0c4cc 0 4px, transparent 4px 12px);
+}
+.slot.spinning .spiral { animation: coil 0.25s linear 4; }
+@keyframes coil { to { background-position: 12px 0; } }
+.tag {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 3px;
+  text-align: center;
+  font-size: 0.68rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--mint);
+}
+
+/* Items, made only with CSS */
+.item {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Bungee", cursive;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--plum);
+  animation: bob 3s ease-in-out infinite;
+}
+.slot:nth-child(2) .item { animation-delay: -0.7s; }
+.slot:nth-child(3) .item { animation-delay: -1.4s; }
+.slot:nth-child(4) .item { animation-delay: -2.1s; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.item.restock { animation: restock 0.5s ease-out; }
+@keyframes restock { from { transform: translateY(-40px); opacity: 0; } }
+.item.falling { animation: none; }
+
+.can {
+  width: 54px;
+  height: 84px;
+  border-radius: 12px / 8px;
+  font-size: 1rem;
+  background: linear-gradient(90deg, #3aa57d, var(--mint) 35%, #b8f5dc 50%, var(--mint) 65%, #3aa57d);
+  box-shadow: inset 0 6px 0 #c9ccd4, inset 0 -6px 0 #9aa0a8;
+}
+.bar {
+  width: 96px;
+  height: 46px;
+  background: var(--mustard);
+  clip-path: polygon(4% 0, 96% 0, 100% 20%, 96% 40%, 100% 60%, 96% 80%, 100% 100%, 0 100%, 4% 80%, 0 60%, 4% 40%, 0 20%);
+}
+.seeds {
+  width: 66px;
+  height: 86px;
+  border-radius: 4px;
+  background: linear-gradient(var(--cream) 0 70%, var(--mint) 70%);
+  border-top: 8px dotted var(--tomato);
+}
+.juice {
+  width: 56px;
+  height: 80px;
+  border-radius: 4px;
+  background: linear-gradient(var(--mustard) 0 30%, #ff9f1c 30%);
+}
+.juice::before {                           /* straw */
+  content: "";
+  position: absolute;
+  top: -18px;
+  right: 12px;
+  width: 6px;
+  height: 22px;
+  background: var(--tomato);
+  transform: rotate(12deg);
+}
+
+/* Control panel */
+.panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  margin-top: 14px;
+  align-items: start;
+}
+.display {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  border-radius: 8px;
+  border: 3px solid var(--ink);
+  background: #0e1a14;
+  color: var(--mint);
+  text-shadow: 0 0 8px var(--mint);
+}
+.display[data-mood="error"] { color: var(--tomato); text-shadow: 0 0 8px var(--tomato); animation: blink 0.25s 3; }
+.display[data-mood="hint"]  { color: var(--mustard); text-shadow: 0 0 8px var(--mustard); }
+@keyframes blink { 50% { opacity: 0.3; } }
+.panel-hint { font-size: 0.72rem; margin: 8px 2px 0; color: var(--cream); opacity: 0.85; }
+
+.keypad { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+.key {
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: "Bungee", cursive;
+  font-size: 1rem;
+  background: var(--cream);
+  color: var(--plum);
+  box-shadow: 0 4px 0 #b9a98f;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+.key:hover { background: #fff; }
+.key:active, .key.pressed { transform: translateY(4px); box-shadow: 0 0 0 #b9a98f; }
+.key.ok   { background: var(--mint); }
+.key.clr  { background: var(--mustard); font-size: 0.68rem; }
+.key.coin { background: #ffd98a; }
+
+/* Tray */
+.tray {
+  position: relative;
+  height: 78px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 4px solid #1d1229;
+  background: var(--ink);
+  transition: box-shadow 0.3s;
+}
+.tray.ready { box-shadow: 0 0 0 3px var(--mint), 0 0 30px var(--mint); }
+.tray-label { position: absolute; right: 10px; bottom: 6px; font-family: "Bungee", cursive; font-size: 0.7rem; color: rgba(255,255,255,0.25); }
+.tray-item {
+  padding: 10px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: "Bungee", cursive;
+  font-size: 0.85rem;
+  background: var(--mint);
+  color: var(--plum);
+  animation: pop 0.4s ease-out, pulse 1.2s ease-in-out 0.4s infinite;
+}
+@keyframes pop   { from { transform: scale(0); } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+
+/* Concept sticker */
+.sticker {
+  width: min(300px, 90vw);
+  padding: 18px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  background: var(--mustard);
+  color: var(--ink);
+  transform: rotate(-3deg);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  animation: flap 6s ease-in-out infinite;
+}
+.sticker h2 { font-family: "Bungee", cursive; margin: 0 0 8px; font-size: 1.1rem; color: var(--tomato-dark); }
+@keyframes flap { 50% { transform: rotate(-1deg) translateY(-4px); } }
+
+@media (max-width: 400px) {
+  .panel { grid-template-columns: 1fr; }
+  .keypad { justify-content: center; }
+}
+
+/* ============ Opened item pages ============ */
+body.unwrapped { display: flex; justify-content: center; padding: 40px 16px 120px; }
+.opened { width: min(660px, 94vw); animation: unwrap 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2); }
+@keyframes unwrap { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } }
+
+.wrapper-card { border-radius: 18px; padding: 28px; color: var(--ink); box-shadow: 0 30px 60px rgba(0,0,0,0.5); overflow: hidden; }
+.can-skin   { background: linear-gradient(135deg, var(--mint), #a7f3d0); }
+.bar-skin   { background: linear-gradient(135deg, var(--mustard), #ffe08a); }
+.seeds-skin { background: var(--cream); border-top: 14px dotted var(--tomato); }
+.wrapper-card a:not(.cta) { color: var(--tomato-dark); font-weight: 700; }
+
+.label-strip {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-family: "Bungee", cursive;
+  font-size: 0.72rem;
+  background: var(--plum);
+  color: var(--mustard);
+}
+.title { font-family: "Bungee", cursive; font-size: clamp(1.6rem, 6vw, 2.5rem); margin: 0 0 10px; color: var(--plum); line-height: 1.1; }
+.sub { font-family: "Bungee", cursive; font-size: 1.05rem; color: var(--tomato-dark); margin: 22px 0 8px; }
+.wrapper-card p, .wrapper-card li { line-height: 1.6; }
+.portrait {
+  float: right;
+  width: 130px;
+  height: 130px;
+  margin: 0 0 10px 14px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 42% 78%;               /* aims at my face if the photo isn't cropped */
+  border: 5px solid var(--plum);
+  shape-outside: circle();
+  animation: tilt 5s ease-in-out infinite;
+}
+@keyframes tilt { 50% { transform: rotate(4deg) scale(1.03); } }
+.ingredients li::marker { content: "✦ "; color: var(--tomato-dark); }
+.cta {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: "Bungee", cursive;
+  background: var(--tomato);
+  color: var(--cream);
+  transition: transform 0.15s;
+}
+.cta:hover { transform: translateY(-3px) rotate(-1deg); }
+
+.receipt {
+  padding: 16px;
+  font-size: 0.9rem;
+  background: #fff;
+  border-top: 2px dashed #999;
+  border-bottom: 2px dashed #999;
+  animation: print 1.2s steps(12) both;
+}
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.receipt ul { padding: 0; margin: 10px 0; }
+.receipt li { list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dotted #bbb; }
+.receipt .total { font-weight: 700; border-bottom: 0; }
+.receipt-head, .receipt-foot { text-align: center; margin: 0; font-weight: 700; }
+
+.steps li { margin-bottom: 8px; }
+.small-print { font-size: 0.75rem; opacity: 0.7; margin-top: 18px; }
+
+/* Way back: a spinning coin, not a menu */
+.coin-return {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 50%;
+  text-decoration: none;
+  font-family: "Bungee", cursive;
+  font-size: 0.66rem;
+  line-height: 1.1;
+  color: var(--plum);
+  background: radial-gradient(circle at 35% 30%, #fff3b0, var(--mustard) 45%, #b8860b);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  animation: spinCoin 4s linear infinite;
+}
+@keyframes spinCoin { 0%, 80% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

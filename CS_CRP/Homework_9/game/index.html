@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monsoon Mango Catch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <canvas id="game" width="480" height="720" aria-label="Monsoon Mango Catch game"></canvas>
+
+    <div class="hud-buttons">
+      <button id="pauseBtn" class="icon-btn hidden" title="Pause (P)">⏸</button>
+      <button id="muteBtn" class="icon-btn" title="Mute (M)">🔊</button>
+    </div>
+
+    <section id="menu" class="overlay">
+      <div class="menu-mango"></div>
+      <h1>Monsoon<br><span>Mango Catch</span></h1>
+      <p>Catch the falling mangoes. Dodge the stones.<br>Golden mangoes are worth 5×!</p>
+      <p class="small">Move: mouse, finger, or ← → / A D · Pause: P · Mute: M</p>
+      <p id="menuBest" class="best"></p>
+      <button id="startBtn" class="big-btn">Play</button>
+      <button id="resetBtn" class="link-btn">Reset saved data</button>
+    </section>
+
+    <section id="paused" class="overlay hidden">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="big-btn">Resume</button>
+      <button id="quitBtn" class="link-btn">Quit to menu</button>
+    </section>
+
+    <section id="over" class="overlay hidden">
+      <h2>Game over</h2>
+      <p id="finalScore" class="final"></p>
+      <p id="overBest" class="best"></p>
+      <button id="againBtn" class="big-btn">Play again</button>
+      <button id="menuBtn" class="link-btn">Menu</button>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

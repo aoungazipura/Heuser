@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Midnight Museum – Guess the Year</title>
+  <style>
+    :root { --gold: #e9c46a; --bg: #0b0b0f; --panel: #16161d; --text: #ece8df; --muted: #9a948a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Georgia, "Times New Roman", serif; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0; letter-spacing: .04em; }
+    h1 span { color: var(--gold); }
+    .btn {
+      font-family: inherit; background: var(--gold); color: #1a1405; border: 0; border-radius: 999px;
+      padding: 10px 20px; font-size: 1rem; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn.ghost { background: transparent; color: var(--text); border: 1px solid #444; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .concept { color: var(--muted); font-style: italic; margin: 10px 0 18px; line-height: 1.5; }
+
+    .themes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .chip {
+      font-family: inherit; background: var(--panel); color: var(--text); border: 1px solid #333;
+      border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: .95rem;
+    }
+    .chip.active { background: var(--gold); color: #1a1405; border-color: var(--gold); }
+    .search { display: flex; gap: 6px; flex: 1; min-width: 220px; }
+    .search input {
+      flex: 1; font-family: inherit; font-size: .95rem; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid #333; background: var(--panel); color: var(--text);
+    }
+
+    .hud { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 8px; font-size: .95rem; }
+    .hud b { color: var(--gold); }
+
+    .room {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; overflow: hidden;
+      border: 10px solid #3a2f1c; border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,.7);
+      touch-action: none; cursor: none;
+    }
+    .room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .dark {
+      position: absolute; inset: 0; pointer-events: none; transition: opacity .7s;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%),
+                  transparent 0, transparent 60px, rgba(0,0,0,.97) 120px);
+    }
+    .room.lit .dark { opacity: 0; }
+    .room.lit { cursor: default; }
+    .hint {
+      position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; z-index: 2;
+      color: var(--muted); font-size: .9rem; pointer-events: none; transition: opacity .5s;
+    }
+    .status {
+      position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; text-align: center; padding: 20px; background: rgba(0,0,0,.88); cursor: default;
+    }
+    .spinner {
+      width: 42px; height: 42px; border-radius: 50%; border: 4px solid #333; border-top-color: var(--gold);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+
+    .panel { background: var(--panel); border-radius: 14px; padding: 18px; margin-top: 16px; }
+    .panel p { margin: 0 0 8px; }
+    .yearBig { font-size: 2.4rem; color: var(--gold); text-align: center; margin: 4px 0; }
+    input[type=range] { width: 100%; accent-color: var(--gold); }
+    .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+    .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+    .panel h2 { margin: 0 0 6px; color: var(--gold); font-size: 1.4rem; }
+    .meta { color: var(--muted); }
+    .timeline { position: relative; height: 54px; margin: 30px 8px 6px; border-top: 2px solid #555; }
+    .marker { position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); transition: left .8s; }
+    .marker span { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .8rem; }
+    .marker.you { background: #7dd3fc; }
+    .marker.you span { top: 20px; color: #7dd3fc; }
+    .marker.real { background: var(--gold); }
+    .marker.real span { top: -24px; color: var(--gold); }
+    footer { margin-top: 30px; color: var(--muted); font-size: .8rem; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Midnight <span>Museum</span></h1>
+    <a class="btn ghost" href="/">← Home</a>
+  </header>
+
+  <p class="concept">
+    The museum is closed and the lights are off. You hold a small flashlight and see real
+    paintings from the Art Institute of Chicago only one circle at a time. Study the brushwork,
+    the clothes and the light, then guess the year it was made. Instead of a list of artworks,
+    the live data becomes a detective game where every painting is a mystery.
+  </p>
+
+  <div class="themes">
+    <button class="chip active" data-theme="any">✨ Surprise me</button>
+    <button class="chip" data-theme="cats">🐈 Cats</button>
+    <button class="chip" data-theme="sea">⛵ The sea</button>
+    <button class="chip" data-theme="gardens">🌷 Gardens</button>
+    <button class="chip" data-theme="portraits">🧑 Portraits</button>
+    <button class="chip" data-theme="night">🌙 Night</button>
+    <form class="search" id="searchForm">
+      <input id="searchInput" maxlength="40" placeholder="Or search: horses, snow, music…" aria-label="Search the collection">
+      <button class="btn" type="submit">Go</button>
+    </form>
+  </div>
+
+  <div class="hud">
+    <span id="roundLabel">Round – / –</span>
+    <span>Score <b id="scoreLabel">0</b></span>
+    <span>Best <b id="bestLabel">0</b></span>
+  </div>
+
+  <div class="room" id="room">
+    <img id="art" alt="">
+    <div class="dark" id="dark"></div>
+    <div class="hint" id="hint">Move your mouse or finger to shine the flashlight 🔦</div>
+    <div class="status" id="loading">
+      <div class="spinner"></div>
+      <p>Unlocking the museum doors…</p>
+    </div>
+    <div class="status hidden" id="error">
+      <p style="font-size:2.2rem;margin:0">🕯️</p>
+      <p><b>The museum is closed right now.</b></p>
+      <p id="errorText"></p>
+      <button class="btn" id="retryBtn">Try again</button>
+    </div>
+  </div>
+
+  <section class="panel" id="guessPanel">
+    <p>When was this made?</p>
+    <div class="yearBig" id="yearOut">1650</div>
+    <input type="range" id="yearSlider" min="1300" max="1950" value="1650" aria-label="Your guess for the year">
+    <div class="scale"><span>1300</span><span>1500</span><span>1700</span><span>1950</span></div>
+    <div class="row">
+      <button class="btn ghost" id="lightsBtn">💡 Lights on (half points)</button>
+      <button class="btn" id="guessBtn">Lock in my guess</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="revealPanel">
+    <h2 id="artTitle"></h2>
+    <p class="meta" id="artMeta"></p>
+    <div class="timeline">
+      <div class="marker you" id="youMarker"><span></span></div>
+      <div class="marker real" id="realMarker"><span></span></div>
+    </div>
+    <p id="resultText"></p>
+    <div class="row"><span></span><button class="btn" id="nextBtn">Next painting →</button></div>
+  </section>
+
+  <section class="panel hidden" id="endPanel">
+    <h2>The guard is coming. Time to go!</h2>
+    <p id="endText"></p>
+    <div class="row"><span></span><button class="btn" id="againBtn">Play again</button></div>
+  </section>
+
+  <footer>Artworks and data live from the Art Institute of Chicago API · public-domain images (CC0)</footer>
+</div>
+
+<script>
+  // ---------------- settings and state ----------------
+  const ROUNDS = 5, MIN_YEAR = 1300, MAX_YEAR = 1950;
+  const IMAGE_TIMEOUT_MS = 12000;   // skip any painting that takes longer than 12 s
+  const $ = (id) => document.getElementById(id);
+  const room = $("room"), dark = $("dark"), img = $("art"), slider = $("yearSlider");
+
+  let pool = [];          // all artworks from the server
+  let deck = [];          // shuffled artworks for this game
+  let round = 0, score = 0, current = null, lightsUsed = false;
+  let theme = "any", query = "";
+  let imageTimer = null, triedProxy = false;
+
+  // Don't tell the museum which page asked for the image
+  img.referrerPolicy = "no-referrer";
+
+  // ---------------- small helpers ----------------
+  const show = (el, on) => el.classList.toggle("hidden", !on);
+
+  function readBest() { try { return Number(localStorage.getItem("mm-best")) || 0; } catch (e) { return 0; } }
+  function saveBest(v) { try { localStorage.setItem("mm-best", String(v)); } catch (e) {} }
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function setControls(on) {
+    $("guessBtn").disabled = !on;
+    $("lightsBtn").disabled = !on;
+    slider.disabled = !on;
+  }
+
+  function totalRounds() { return Math.min(ROUNDS, pool.length); }
+
+  function updateHud() {
+    $("roundLabel").textContent = `Round ${round} / ${totalRounds()}`;
+    $("scoreLabel").textContent = score;
+    $("bestLabel").textContent = readBest();
+  }
+
+  function showError(message) {
+    clearTimeout(imageTimer);
+    show($("loading"), false);
+    $("errorText").textContent = message;
+    show($("error"), true);
+  }
+
+  // ---------------- loading the collection ----------------
+  async function loadCollection() {
+    show($("loading"), true);
+    show($("error"), false);
+    show($("endPanel"), false);
+    setControls(false);
+
+    const params = new URLSearchParams(query ? { q: query } : { theme });
+    try {
+      const res = await fetch("/api/data?" + params);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "The collection did not answer.");
+      if (!data.artworks || data.artworks.length < 3) {
+        throw new Error("Not enough old paintings were found for that. Try another word or theme.");
+      }
+      pool = data.artworks;
+      startGame();
+    } catch (err) {
+      showError((err instanceof TypeError || !navigator.onLine)
+        ? "We couldn't reach the museum. Check your internet connection and try again."
+        : err.message);
+    }
+  }
+
+  // ---------------- loading one painting (with backup and timeout) ----------------
+  function loadImage(url) {
+    clearTimeout(imageTimer);
+    imageTimer = setTimeout(handleImageFail, IMAGE_TIMEOUT_MS);
+    img.src = url;
+  }
+
+  function handleImageFail() {
+    clearTimeout(imageTimer);
+    if (!triedProxy && current && current.image_proxy) {
+      triedProxy = true;                 // second try: through our own server
+      loadImage(current.image_proxy);
+      return;
+    }
+    round--;                             // this painting won't load: skip it quietly
+    nextRound();
+  }
+
+  img.onload = () => {
+    clearTimeout(imageTimer);
+    show($("loading"), false);
+    setControls(true);
+  };
+  img.onerror = handleImageFail;
+
+  // ---------------- game flow ----------------
+  function startGame() {
+    deck = shuffle(pool);
+    round = 0;
+    score = 0;
+    show($("error"), false);
+    nextRound();
+  }
+
+  function nextRound() {
+    if (round >= totalRounds() || deck.length === 0) return endGame();
+    current = deck.pop();
+    round++;
+    lightsUsed = false;
+    triedProxy = false;
+
+    room.classList.remove("lit");
+    $("hint").style.opacity = 1;
+    show($("revealPanel"), false);
+    show($("endPanel"), false);
+    show($("guessPanel"), true);
+    slider.value = 1650;
+    $("yearOut").textContent = slider.value;
+
+    show($("loading"), true);
+    setControls(false);
+    img.alt = "A mystery painting hidden in the dark";
+    loadImage(current.image);
+    updateHud();
+  }
+
+  function verdict(off) {
+    if (off <= 10) return "Incredible eye! 🎯";
+    if (off <= 40) return "Very close!";
+    if (off <= 100) return "Not bad.";
+    return "The dark fooled you.";
+  }
+
+  function placeMarker(el, year, label) {
+    const pct = ((year - MIN_YEAR) / (MAX_YEAR - MIN_YEAR)) * 100;
+    el.style.left = Math.max(0, Math.min(100, pct)) + "%";
+    el.querySelector("span").textContent = label;
+  }
+
+  function lockGuess() {
+    const guess = Number(slider.value);
+    const off = Math.abs(guess - current.year);
+    let points = Math.max(0, Math.round(1000 - off * 4));
+    if (lightsUsed) points = Math.round(points / 2);
+    score += points;
+
+    room.classList.add("lit");
+    setControls(false);
+    $("artTitle").textContent = current.title;
+    $("artMeta").textContent = [current.artist, current.date_display, current.place].filter(Boolean).join(" · ");
+    placeMarker($("youMarker"), guess, "You: " + guess);
+    placeMarker($("realMarker"), current.year, "Real: " + current.year);
+    $("resultText").textContent =
+      `${verdict(off)} You were off by ${off} year${off === 1 ? "" : "s"}: +${points} points` +
+      (lightsUsed ? " (lights were on)." : ".");
+    $("nextBtn").textContent = round >= totalRounds() ? "See my final score →" : "Next painting →";
+
+    show($("guessPanel"), false);
+    show($("revealPanel"), true);
+    updateHud();
+  }
+
+  function endGame() {
+    clearTimeout(imageTimer);
+    show($("loading"), false);           // never leave the loading screen stuck
+    if (round === 0) {                   // not a single painting could be shown
+      showError("The paintings couldn't be loaded right now. Please try again in a moment.");
+      return;
+    }
+    const max = round * 1000;
+    const best = readBest();
+    if (score > best) saveBest(score);
+    $("endText").textContent =
+      `You scored ${score} out of ${max}. ` +
+      (score > best ? "🏆 New personal best!" : `Your best is still ${best}.`) +
+      " Try another theme for new paintings.";
+    show($("revealPanel"), false);
+    show($("guessPanel"), false);
+    show($("endPanel"), true);
+    updateHud();
+  }
+
+  // ---------------- flashlight ----------------
+  function moveLight(e) {
+    const r = room.getBoundingClientRect();
+    dark.style.setProperty("--x", (e.clientX - r.left) + "px");
+    dark.style.setProperty("--y", (e.clientY - r.top) + "px");
+    $("hint").style.opacity = 0;
+  }
+  room.addEventListener("pointermove", moveLight);
+  room.addEventListener("pointerdown", moveLight);
+
+  // ---------------- buttons ----------------
+  slider.addEventListener("input", () => { $("yearOut").textContent = slider.value; });
+  $("guessBtn").addEventListener("click", lockGuess);
+  $("nextBtn").addEventListener("click", nextRound);
+  $("againBtn").addEventListener("click", startGame);
+  $("retryBtn").addEventListener("click", loadCollection);
+  $("lightsBtn").addEventListener("click", () => {
+    lightsUsed = true;
+    room.classList.add("lit");
+    $("lightsBtn").disabled = true;
+  });
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      theme = chip.dataset.theme;
+      query = "";
+      $("searchInput").value = "";
+      loadCollection();
+    });
+  });
+
+  $("searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("searchInput").value.trim();
+    if (!text) return;
+    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    query = text;
+    loadCollection();
+  });
+
+  // ---------------- start ----------------
+  updateHud();
+  loadCollection();
+</script>
+</body>
+</html>
