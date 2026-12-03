@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embedded Project – UART Packet Protocol</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0f172a; color: #e2e8f0; line-height: 1.6;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { font-size: 2rem; margin: 0 0 6px; color: #f8fafc; }
+    h2 { margin-top: 40px; color: #38bdf8; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+    .tag {
+      display: inline-block; background: #0ea5e9; color: #0f172a;
+      font-weight: 700; padding: 4px 12px; border-radius: 999px; font-size: 0.9rem;
+    }
+    .card { background: #1e293b; border-radius: 14px; padding: 20px; margin-top: 16px; }
+    ul { padding-left: 20px; }
+    img.shot { width: 100%; border-radius: 12px; border: 1px solid #334155; margin-top: 12px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 700;
+      border-radius: 12px; padding: 16px 28px; margin: 8px 8px 0 0;
+    }
+    .btn-big { background: #22c55e; color: #052e16; font-size: 1.25rem; }
+    .btn-back { background: #334155; color: #e2e8f0; }
+    .btn:hover { filter: brightness(1.1); }
+    .frame { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .frame div {
+      background: #0f172a; border: 1px solid #38bdf8; border-radius: 8px;
+      padding: 8px 12px; text-align: center; font-family: monospace; font-size: 0.9rem;
+    }
+    .frame small { display: block; color: #94a3b8; }
+    pre {
+      background: #0f172a; padding: 14px; border-radius: 10px;
+      overflow-x: auto; font-size: 0.85rem; color: #a5f3fc;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 6px 8px; border-bottom: 1px solid #334155; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="btn btn-back" href="/">&larr; Back to Home</a>
+
+    <h1>UART Packet Protocol &amp; Multi-Serial Router</h1>
+    <p><span class="tag">Technology: UART only</span> &nbsp; Homework 10 · Muhammad Aoun Imran</p>
+
+    <a class="btn btn-big" href="https://wokwi.com/projects/482399769104812033" target="_blank" rel="noopener">
+      ▶ Open my circuit in Wokwi
+    </a>
+
+    <h2>What it does</h2>
+    <div class="card">
+      <p>
+        My ESP32 uses all three of its UART ports. Commands I type in the Serial Monitor
+        (UART0) are routed to "Node A" (UART1), sent over a wire to "Node B" (UART2),
+        and the answers travel back the same way. Every message is a packet with a
+        start byte, length, sequence number, command, data and a CRC-8 checksum, and
+        every packet is answered with ACK or NACK. When something goes wrong, Node A
+        retries automatically, and a Logic Analyzer records the raw bits on the wire.
+      </p>
+    </div>
+
+    <h2>How I pushed UART to its full extent</h2>
+    <div class="card">
+      <p>
+        I didn't just send bytes between two UARTs. I designed a complete protocol with
+        framing, CRC-8 error detection, ACK/NACK, timeouts, automatic retries and duplicate
+        detection, so a command never runs twice. On every boot, a self-running test suite
+        injects nine kinds of faults (flipped bits, broken checksums, cut-off packets, junk
+        bytes, false start bytes, lost ACKs and a permanently noisy line) and proves the
+        protocol recovers or fails safely. All 14 tests pass.
+      </p>
+    </div>
+
+    <h2>Parts list</h2>
+    <div class="card">
+      <ul>
+        <li>ESP32 DevKit C v4</li>
+        <li>Wokwi Logic Analyzer (channels D0 and D1)</li>
+        <li>Two crossover wires: GPIO25 → GPIO16 and GPIO17 → GPIO26</li>
+      </ul>
+      <table>
+        <tr><th>ESP32 pin</th><th>Role</th><th>Goes to</th></tr>
+        <tr><td>GPIO25</td><td>UART1 TX (Node A)</td><td>GPIO16 + Analyzer D0</td></tr>
+        <tr><td>GPIO26</td><td>UART1 RX (Node A)</td><td>GPIO17</td></tr>
+        <tr><td>GPIO17</td><td>UART2 TX (Node B)</td><td>GPIO26 + Analyzer D1</td></tr>
+        <tr><td>GPIO16</td><td>UART2 RX (Node B)</td><td>GPIO25</td></tr>
+      </table>
+    </div>
+
+    <h2>Running circuit</h2>
+    <img class="shot" src="/embedded/screenshot.png"
+         alt="Wokwi Serial Monitor showing 14 of 14 tests passed and link statistics">
+
+    <h2>How it works</h2>
+    <div class="card">
+      <p>Every packet on the wire looks like this:</p>
+      <div class="frame">
+        <div>0xAA<small>START</small></div>
+        <div>LEN<small>payload size</small></div>
+        <div>SEQ<small>packet number</small></div>
+        <div>CMD<small>what to do</small></div>
+        <div>PAYLOAD<small>0–32 bytes</small></div>
+        <div>CRC-8<small>checksum</small></div>
+      </div>
+      <pre>
+ Serial Monitor (UART0)
+        │  you type "e hello"
+        ▼
+ Node A (UART1)  ── TX GPIO25 ───────► RX GPIO16 ──  Node B (UART2)
+                 ◄── RX GPIO26 ◄─────── TX GPIO17 ──   checks CRC,
+   retries on                                          runs command,
+   NACK/timeout       ACK + data  or  NACK + reason    sends answer
+      </pre>
+      <ul>
+        <li><b>Bad checksum?</b> Node B sends NACK and Node A resends.</li>
+        <li><b>Packet cut off?</b> Node B notices the silence and discards it; Node A times out and resends.</li>
+        <li><b>Answer lost?</b> Node A resends the same SEQ; Node B recognises the duplicate and resends its saved answer without running the command again.</li>
+        <li><b>Unknown command?</b> NACK, and no retry, because retrying would not help.</li>
+      </ul>
+    </div>
+
+    <p style="margin-top:40px">
+      <a class="btn btn-back" href="/">&larr; Back to Home</a>
+    </p>
+  </div>
+</body>
+</html>

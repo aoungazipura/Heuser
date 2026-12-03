@@ -1,0 +1,43 @@
+HOMEWORK 10 – PLAN
+Muhammad Aoun Imran
+==================
+
+1. Project and technology
+   Project 5: Custom Packet Protocol and Multi-Serial Router
+   Technology: UART only
+
+2. Wokwi parts
+   - ESP32 DevKit C v4 (board-esp32-devkit-c-v4)
+   - Wokwi Logic Analyzer (wokwi-logic-analyzer)
+   - Wires only. No libraries are needed.
+
+3. Pin table
+   ESP32 pin      Role                       Connected to
+   -----------    -------------------------  ---------------------------
+   GPIO25         UART1 TX (Node A sends)    GPIO16 + Logic Analyzer D0
+   GPIO26         UART1 RX (Node A hears)    GPIO17
+   GPIO17         UART2 TX (Node B sends)    GPIO26 + Logic Analyzer D1
+   GPIO16         UART2 RX (Node B hears)    GPIO25
+   GND            Ground                     Logic Analyzer GND
+   TX0/RX0        UART0                      Wokwi Serial Monitor
+   (GPIO6-11 avoided: they are used by the flash chip.
+    GPIO34-39 avoided: they are input-only.)
+
+4. Idea
+   The ESP32 uses all three of its UARTs. Commands I type in the Serial Monitor
+   (UART0) are routed to "Node A" (UART1), sent over a wire to "Node B" (UART2),
+   and the answers come back the same way. Every message is a packet:
+   start byte, length, sequence number, command, data and a CRC-8 checksum.
+   The receiver answers with ACK or NACK, and the sender retries automatically.
+   A built-in test suite injects nine kinds of faults (flipped bits, broken
+   checksums, cut-off packets, junk bytes, lost ACKs) and proves the protocol
+   recovers. The Logic Analyzer captures the raw bits on the wire.
+
+5. Milestones
+   M1 – Wiring: both UARTs looped together; one plain byte sent from UART1
+        arrives on UART2.
+   M2 – Protocol: packets with CRC-8, ACK/NACK, timeouts and retries work
+        for PING, ECHO, ADD and UPTIME.
+   M3 – Full extent and polish: fault-injection test suite, duplicate
+        detection, statistics, Serial Monitor commands, Logic Analyzer capture,
+        comments, fresh-reload test.
