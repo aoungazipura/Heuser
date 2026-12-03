@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Aoun Machine · Muhammad Aoun Imran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="room">
+
+  <div class="machine" id="machine">
+    <!-- The brand sign: my face is the machine's logo -->
+    <div class="marquee">
+      <img src="me.jpg" alt="Photo of Muhammad Aoun Imran" class="face">
+      <div>
+        <p class="brand">THE AOUN MACHINE</p>
+        <p class="brand-sub">WRITER · DELEGATE · DEVELOPER</p>
+      </div>
+    </div>
+
+    <!-- The glass window with four items -->
+    <div class="glass">
+      <div class="slot" data-code="A1">
+        <div class="item can"><span>ME</span></div>
+        <div class="spiral"></div>
+        <span class="tag">A1 · About me</span>
+      </div>
+      <div class="slot" data-code="A2">
+        <div class="item bar"><span>WINS</span></div>
+        <div class="spiral"></div>
+        <span class="tag">A2 · Achievements</span>
+      </div>
+      <div class="slot" data-code="B1">
+        <div class="item seeds"><span>DREAM<br>SEEDS</span></div>
+        <div class="spiral"></div>
+        <span class="tag">B1 · Aspirations</span>
+      </div>
+      <div class="slot" data-code="B2">
+        <div class="item juice"><span>MANGO<br>GAME</span></div>
+        <div class="spiral"></div>
+        <span class="tag">B2 · My game (HW7)</span>
+      </div>
+    </div>
+
+    <!-- Control panel: the only way to move around the site -->
+    <div class="panel">
+      <div class="display-col">
+        <div class="display" id="display" aria-live="polite">TYPE A CODE</div>
+        <p class="panel-hint">Try <b>A1</b>. Keyboard works too.</p>
+      </div>
+      <div class="keypad" aria-label="Vending machine keypad">
+        <button class="key" data-key="A">A</button>
+        <button class="key" data-key="B">B</button>
+        <button class="key" data-key="C">C</button>
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key clr" data-key="CLR">CLR</button>
+        <button class="key coin" data-key="COIN">¢</button>
+        <button class="key ok" data-key="OK">OK</button>
+      </div>
+    </div>
+
+    <!-- Where the item lands -->
+    <div class="tray" id="tray">
+      <a id="trayItem" class="tray-item hidden" href="#">Take it</a>
+      <span class="tray-label">PUSH</span>
+    </div>
+  </div>
+
+  <!-- Concept text, as a sticker someone slapped on the machine -->
+  <aside class="sticker">
+    <h2>Why a vending machine?</h2>
+    <p>
+      Normal portfolios hand you a menu. This one makes you <i>order</i>: type a code, watch the
+      spiral turn, and catch the item as it drops. Each item opens a part of my life.
+      There are no menus, header or footer, just a machine with my face on it,
+      because a portfolio should feel like something you play with, not something you scroll past.
+    </p>
+  </aside>
+
+  <script src="machine.js"></script>
+</body>
+</html>
